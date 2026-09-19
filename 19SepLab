@@ -1,0 +1,147 @@
+             Weather Dataset
+                    │
+                    ▼
+            Data Collection
+                    │
+                    ▼
+              Data Cleaning
+                    │
+                    ▼
+          Select Features (X)
+                    │
+                    ▼
+       ┌──────────────────────┐
+       │ Train/Test Split     │
+       │ 80% Training         │
+       │ 20% Testing          │
+       └──────────────────────┘
+                    │
+                    ▼
+          Linear Regression
+                    │
+                    ▼
+            Model Training
+                    │
+                    ▼
+          Weather Prediction
+                    │
+                    ▼
+       Compare Actual vs Predicted
+                    │
+                    ▼
+             Accuracy / MAE
+
+| Temperature | Humidity | Pressure | WindSpeed | Rainfall | TomorrowTemp |
+| ----------: | -------: | -------: | --------: | -------: | -----------: |
+|          25 |       65 |     1012 |         8 |        2 |           26 |
+|          27 |       60 |     1010 |         6 |        0 |           28 |
+|          22 |       80 |     1008 |        12 |        8 |           23 |
+|          30 |       50 |     1015 |         5 |        0 |           31 |
+|          24 |       75 |     1009 |        10 |        5 |           25 |
+|          29 |       55 |     1013 |         7 |        0 |           30 |
+
+
+
+
+
+# Step 1: Import libraries
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+# Step 2: Load weather dataset
+
+df = pd.read_csv("weather.csv")
+
+print(df.head())
+print(df.info())
+
+# Step 3: Check missing values
+
+print(df.isnull().sum())
+
+df = df.dropna()
+
+# Step 4: Select features and target
+
+X = df[
+    ["Temperature",
+     "Humidity",
+     "Pressure",
+     "WindSpeed",
+     "Rainfall"]
+]
+
+y = df["TomorrowTemp"]
+
+# Step 5: Split data into training and testing sets
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.20,
+    random_state=42
+)
+
+print("Training data:", len(X_train))
+print("Testing data:", len(X_test))
+
+# Step 6: Create and train Linear Regression model
+
+model = LinearRegression()
+
+model.fit(X_train, y_train)
+
+print("Model training completed!")
+
+# Step 7: Predict temperature
+
+y_pred = model.predict(X_test)
+
+print("Predicted temperatures:")
+print(y_pred)
+
+# Step 8: Evaluate model
+
+mae = mean_absolute_error(y_test, y_pred)
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+
+print("Mean Absolute Error:", mae)
+print("Mean Squared Error:", mse)
+print("R2 Score:", r2)
+
+# Step 9: Visualization
+
+plt.figure(figsize=(8,5))
+
+plt.plot(y_test.values, label="Actual")
+plt.plot(y_pred, label="Predicted")
+
+plt.xlabel("Test Samples")
+plt.ylabel("Temperature (°C)")
+plt.title("Actual vs Predicted Temperature")
+
+plt.legend()
+plt.show()
+
+
+# Step 10: Predict tomorrow's temperature
+
+today_weather = [[28, 65, 1012, 7, 1]]
+
+prediction = model.predict(today_weather)
+
+print("Predicted temperature for tomorrow:",
+      round(prediction[0], 2), "°C")
+      
+      
+      
+
+
+
+
